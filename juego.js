@@ -26,6 +26,7 @@
     history:'M3 4v5h5M3 9a9.3 9.3 0 1 1 .55 7M12 6.5V12l3.5 2',
     close:'M6 6l12 12M18 6 6 18',
     swap:'M3 8h17l-4-4M21 16H4l4 4',
+    lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM12 14v3',
     person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0',
     cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m7 4h-3m3 6h-3m-4 7v-3m-6 3v-3m-7-4h3m-3-6h3',
     left:'m15 6-6 6 6 6',
@@ -186,15 +187,19 @@
   function cardUI(id,side,orient,kind='table'){
     const neutral=side===0;
     const sign=(side||state().turn)*orient;
-    const active=kind==='table'&&side===state().turn&&!state().winner&&!waiting();
+    const table=kind==='table';
+    const active=table&&side===state().turn&&!state().winner&&!waiting();
     const name=cardName(id);
-    const txt=neutral?'Reserva':clan(side);
+    const txt=neutral?'Reserva bloqueada. Solo consulta':clan(side);
     const used=active&&chosen===id;
-    const label=kind==='table'?`${txt}, ${name}. ${verbal(id,sign)}`:`${name}. ${verbal(id,sign)}`;
+    const label=table?`${txt}, ${name}. ${verbal(id,sign)}`:`${name}. ${verbal(id,sign)}`;
     const type=kind==='static'?'div':'button';
-    return `<${type} class="card ${team(side)} ${used?'picked':''}" data-card="${id}" data-side="${side}" aria-label="${label}" ${active?`aria-pressed="${used}"`:''}>
-      <span class="art">${art(id)}<strong>${name}</strong></span>${grid(id,sign)}
-    </${type}>`;
+    // En la mesa se gira toda la cara una sola vez. En la ampliación el
+    // título se lee derecho y solo se orientan las casillas del diagrama.
+    const face=`<span class="art">${art(id)}<strong>${name}</strong></span>${grid(id,table?1:sign)}`;
+    const contents=table?`<span class="card-face${sign<0?' turned':''}">${face}</span>`:face;
+    const action=active?`aria-pressed="${used}"`:table?'aria-haspopup="dialog"':'';
+    return `<${type} class="card ${team(side)} ${used?'picked':''}" data-card="${id}" data-side="${side}" aria-label="${label}" ${action}>${contents}</${type}>`;
   }
   function drawDecks(){
     const view=viewpoint();
@@ -208,8 +213,8 @@
         <span class="role">${icon(robot?'cpu':'person')}${role}</span></div>
         <div class="pair-cards">${M.hand(state(),side).map(id=>cardUI(id,side,view)).join('')}</div>`;
     }
-    $('reserve').innerHTML=`<div class="reserve-label">${icon('swap')}Reserva</div>
-      <div class="center-card"><i class="rule"></i>${cardUI(state().reserve,0,view)}<i class="rule"></i></div>`;
+    $('reserve').innerHTML=`<div class="reserve-label">${icon('lock')}Reserva</div>
+      ${cardUI(state().reserve,0,view)}`;
   }
   function roleName(p){return p?`${Math.abs(p)===2?'Maestro':'Discípulo'} ${single(Math.sign(p))}`:'Vacía'}
   function cell(i){return $('squares').querySelector('[data-idx="'+i+'"]')}
@@ -457,7 +462,8 @@
   function showCard(id,side){
     const description=side?
       `Estos son los saltos de las fichas del bando ${single(side)}. El diagrama está orientado como el tablero.`:
-      `Quien juega este turno recibirá esta carta y dejará aquí la que use. La reserva se muestra desde la posición de ${clan(state().turn)}.`;
+      state().winner?'Esta carta quedó en la reserva al terminar la partida.':
+      `<b>Esta carta aún no se puede jugar.</b> Al terminar su turno, los ${clan(state().turn).toLowerCase()} la recibirán a cambio de la que usen. Podrán jugarla en su siguiente turno.`;
     openModal(side?`Carta de ${clan(side)}`:'Carta de reserva',
       `<div class="large-card">${cardUI(id,side,viewpoint(),'static')}</div>
        <p>${description}</p><p>El cuadrado hueco indica el origen. Cada cuadrado relleno es un destino posible.</p>
@@ -480,10 +486,10 @@
       </div>
       <div class="lesson">
         <div class="demo figures">${icon('swap')}</div>
-        <div><h3>Intercambia la carta</h3><p>La carta usada pasa a la reserva y recibes la que estaba allí. Si ninguna de tus fichas puede moverse, elige una carta para intercambiarla y pasar.</p></div>
+        <div><h3>Anticipa tu siguiente turno</h3><p>La carta del candado está en reserva. Cuando juegues una de tus dos cartas, recibirás la de reserva y podrás usarla en tu próximo turno. Si no puedes mover, elige una carta para intercambiarla y pasar.</p></div>
       </div>
       <details><summary>Trucos y controles</summary>
-        <p>Las cartas miran en la misma dirección que el tablero. Toca una ficha rival para consultar sus destinos o una carta rival para ampliarla.</p>
+        <p>Las cartas de arriba están giradas 180° para que los saltos coincidan con el tablero. Toca una ficha rival para ver sus destinos o una carta rival para ampliarla.</p>
         <p>Puedes elegir la carta primero. Si dos cartas llevan al mismo destino, decide cuál entregar. Toca de nuevo la ficha o una casilla libre sin marcar para cancelar.</p>
         <p>Con teclado, usa el tabulador y las flechas, Intro para elegir, 1 y 2 para las cartas y Esc para cancelar.</p>
         <p>Las once cartas siguen los dibujos de la versión casera. Cada partida usa cinco. El historial usa las coordenadas vistas desde los samuráis.</p>

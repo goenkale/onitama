@@ -15,8 +15,9 @@ En **Cartas de la partida** se pueden elegir cinco cartas concretas o dejar que 
 - Ganas si capturas al maestro rival con cualquier ficha o llevas tu maestro al templo del otro bando.
 - Toca una ficha y uno de los destinos marcados. También puedes arrastrarla o empezar por escoger una carta. El centro hueco de la carta es el origen. Cada cuadro lleno es un destino, orientado igual que el tablero.
 - Se puede saltar sobre otras piezas. Si caes sobre un rival, lo capturas. No puedes caer sobre una ficha de tu bando.
-- Entregas a la reserva la carta usada y recibes la que había allí. Si dos cartas sirven para la misma jugada, eliges cuál entregar. Si ninguna permite mover, intercambias una y pasas.
-- Toca una ficha rival para consultar sus destinos o una carta rival para ampliarla. **Pista** propone una jugada sin ejecutarla.
+- A la derecha de tus dos cartas está la **reserva**. El candado indica que puedes consultarla, pero aún no jugarla. Al terminar el turno intercambias la carta usada por la de reserva. Podrás usar la que recibes en tu siguiente turno.
+- Si dos cartas sirven para la misma jugada, eliges cuál entregar. Si ninguna permite mover, intercambias una y pasas.
+- Las cartas del lado opuesto están giradas 180° como en una mesa. El diagrama coincide con las direcciones del tablero. Toca una ficha rival para consultar sus destinos o una carta rival para ampliarla. **Pista** propone una jugada sin ejecutarla.
 - **Deshacer** vuelve al último turno humano. **Historial** permite explorar las posiciones. Las coordenadas se leen desde los samuráis, con A1 abajo a la izquierda.
 - Con teclado, usa el tabulador, las flechas, Intro, las teclas 1 y 2 para las cartas y Esc para cancelar.
 

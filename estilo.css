@@ -8,7 +8,7 @@
   --scene:url(assets/paisaje.webp);
   --b:min(70vh, 44vw, 740px);
   --b:min(70svh, 44vw, 740px);
-  --cardgap:calc(var(--b)*.026); --cardh:calc(var(--b)*.226);
+  --cardgap:calc(var(--b)*.026); --cardh:calc(var(--b)*.378);
   --unit:calc(var(--b)/100);
   color:var(--ink); background:#f6e8d2; font-family:Lectura,Arial,sans-serif;
   -webkit-tap-highlight-color:transparent;
@@ -88,16 +88,22 @@ main {display:flex;align-items:center;justify-content:center;flex:1;padding:1.3s
 @keyframes glow {50%{filter:drop-shadow(0 0 6px #fff);transform:scale(1.12)}}
 @keyframes appear {from{opacity:0;transform:translateY(5px)}}
 @keyframes thinking {50%{opacity:.42}}
-.decks {grid-area:decks;display:flex;flex-direction:column;justify-content:space-between;height:var(--b);padding:0 0 1px;min-width:0}
-.pair,.reserve {display:flex;flex-direction:column;gap:calc(1.9*var(--unit))}
+.decks {grid-area:decks;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"up up up" "low low stock";column-gap:var(--cardgap);align-content:space-between;align-items:end;height:var(--b);padding:0 0 1px;min-width:0}
+#upper {grid-area:up}
+#lower {grid-area:low}
+#reserve {grid-area:stock}
+.pair,.reserve {display:flex;flex-direction:column;gap:calc(1.9*var(--unit));min-width:0}
 .player-label,.reserve-label {display:flex;align-items:center;gap:calc(1.8*var(--unit));line-height:1;font-weight:700;text-shadow:0 1px 2px #ffefd7}
-.player-label {height:calc(6*var(--unit));color:var(--team)}
+.player-label,.reserve-label {height:calc(6*var(--unit));color:var(--team)}
 .player-label .coin {width:calc(5.85*var(--unit))}
 .player-label h2 {font-size:calc(4.85*var(--unit));white-space:nowrap;letter-spacing:-.02em}
 .player-label .role {display:flex;gap:.42em;align-items:center;justify-content:center;line-height:1.15;font-size:clamp(12px,calc(2.42*var(--unit)),20px);color:var(--ink)}
 .role svg {width:1.2em;height:1.2em}
 .rule {height:1px;background:#a2845d9c;flex:1}
-.pair-cards,.offer {display:grid;grid-template-columns:1fr 1fr;gap:var(--cardgap)}
+.pair-cards,.offer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cardgap)}
+.upper .pair-cards {--w:calc((100% - 2*var(--cardgap))/3);grid-template-columns:var(--w) var(--w);justify-content:center;position:relative}
+.upper .pair-cards::before,.upper .pair-cards::after {content:"";position:absolute;top:50%;width:11%;height:1px;background:linear-gradient(to right,transparent,#97734d)}
+.upper .pair-cards::after {right:0;transform:rotate(180deg)}
 .card {display:grid;position:relative;isolation:isolate;grid-template-columns:1fr 46%;align-items:center;justify-items:center;gap:2%;padding:0 6% 0 4%;width:100%;height:var(--cardh);min-width:0;
   background:linear-gradient(120deg,#fffcf2e8,#fff9e9d8),var(--scene) 42% 25% / 450% auto;
   border:1px solid #a87d4fcc;border-radius:calc(1.65*var(--unit));
@@ -115,14 +121,17 @@ main {display:flex;align-items:center;justify-content:center;flex:1;padding:1.3s
 .diagram i {display:block;position:relative;border-radius:12%;background:#cbb38a4a;box-shadow:inset 0 0 0 1px #bc9d7042}
 .diagram .spot {background:var(--chip);box-shadow:inset 0 0 1.4px #280c0352}
 .diagram .origin {background:#fff7e5;box-shadow:inset 0 0 0 clamp(1.4px,calc(var(--unit)*.34),2.6px) var(--chip)}
-.reserve {align-items:center;gap:calc(1.55*var(--unit))}
-.reserve-label {color:#594333;justify-content:center;font-size:clamp(12px,calc(2.42*var(--unit)),20px);gap:.5em}
+.decks .card {display:block;padding:0}
+.card-face {display:flex;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:calc(1.65*var(--unit));mix-blend-mode:multiply}
+.card-face.turned {transform:rotate(180deg)}
+.card-face .animal {width:45%}
+.card-face .diagram {width:71%}
+.reserve-label {color:#594333;justify-content:center;font-size:clamp(12px,calc(2.72*var(--unit)),21px);gap:.45em}
 .reserve-label svg {width:1.24em;height:1.24em}
-.center-card {width:100%;display:flex;align-items:center;gap:5%}
-.center-card .card {width:calc((100% - var(--cardgap))/2);flex:none;padding-right:2.9%;padding-left:1.95%}
-.center-card .rule {position:relative;background:linear-gradient(90deg,transparent,#97734d)}
-.center-card .rule:last-child {transform:rotate(180deg)}
-.center-card .rule::after {content:"";position:absolute;width:calc(var(--unit)*1.12);height:calc(var(--unit)*1.12);right:0;top:50%;background:#97734d;transform:translate(50%,-50%) rotate(45deg)}
+.reserve .card {--chip:#74583b;cursor:zoom-in;color:#5a4936;border-color:#967a59;background:linear-gradient(120deg,#eee4cfde,#ddd0b9df),var(--scene) 42% 25% / 450% auto;box-shadow:0 1px 0 #ac936f,0 2px 6px #43200526}
+.reserve .card::before {border:1px dashed #8a7050b0}
+.reserve .animal {opacity:.64}
+.reserve .diagram i:not(.spot):not(.origin) {background:#ae987840}
 .turn-panel {grid-area:tools;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:calc(var(--unit)*12);padding:calc(1.7*var(--unit)) calc(var(--unit)*3.9);border-radius:calc(var(--unit)*1.55);
   color:#fff6e6;background:linear-gradient(105deg,#30251efb,#261f19f7),var(--scene) 54% 26% / 180%;
   box-shadow:0 4px 12px #36240f40,inset 0 0 0 1px #3a3028;position:relative;isolation:isolate}
@@ -145,7 +154,8 @@ main {display:flex;align-items:center;justify-content:center;flex:1;padding:1.3s
   .icon:hover,.minimal:hover,.secondary:hover,.seg button:hover,.filter-card:hover {background-color:#99633619}
   .primary:hover {filter:brightness(1.1);transform:translateY(-1px)}
   .tools button:not(:disabled):hover {background:#fff2db17}
-  .card:not(:disabled):hover {transform:translateY(-3%);border-color:var(--team)}
+  .card:not(:disabled,.neutral):hover {transform:translateY(-3%);border-color:var(--team)}
+  .reserve .card:hover::before {border-color:#6b563b}
   .square.choice:hover .coin {transform:translateY(-4%) scale(1.045)}
   .square.possible:hover {background-color:#fff8c384}
 }
@@ -257,16 +267,23 @@ details p {margin-top:12px}
   .player-label h2 {font-size:max(15px,calc(4.82*var(--unit)))}
   .player-label .coin {width:max(17px,calc(6*var(--unit)))}
   .player-label .role,.reserve-label {font-size:max(11px,calc(2.3*var(--unit)))}
-  .player-label {height:max(16px,calc(6*var(--unit)))}
+  .player-label,.reserve-label {height:max(16px,calc(6*var(--unit)))}
   .player-label,.reserve-label {text-shadow:0 0 5px #fff4e2,0 1px 5px #fff4e2}
-  .card,.center-card .card {border-radius:5px;grid-template-columns:1fr 44%}
+  .card {border-radius:5px}
   .card strong {font-size:max(12px,calc(3.7*var(--unit)))}
-  .card .animal {width:min(78%,calc(var(--cardh) - 25px))}
-  .diagram {max-width:calc(var(--cardh) - 12px)}
+  .card-face .diagram {width:min(71%,calc(17*var(--unit)))}
+  .card-face .animal {width:min(45%,calc(10*var(--unit)))}
   .tools button {font-size:14px;min-height:32px}
   .turn-panel {padding:6px 12px;min-height:45px}
   .turn-panel::before {inset:3px}
   #turn-seal {width:28px;height:28px}
+}
+@media (max-height:460px) and (orientation:landscape) {
+  .decks .card-face {display:grid;grid-template-columns:37% 59%;grid-template-areas:"animal cells" "caption caption";justify-items:center;align-content:center;gap:calc(1.35*var(--unit)) 4%;padding:0 6%}
+  .decks .card-face .art {display:contents}
+  .decks .card-face .animal {grid-area:animal;width:100%}
+  .decks .card-face .diagram {grid-area:cells;width:100%;max-width:calc(24*var(--unit))}
+  .decks .card-face strong {grid-area:caption}
 }
 @media (max-width:690px) {
   .masthead .minimal span,nav .divider {display:none}
@@ -308,28 +325,27 @@ details p {margin-top:12px}
   nav .icon {width:clamp(31px,9vw,42px);padding:0}
   nav .primary {min-height:36px;padding:.67em .95em}
   main {padding:0 0 1.9svh}
-  #table {grid-template-columns:2fr calc((var(--b) - 2*var(--cardgap))/3);column-gap:var(--cardgap);grid-template-areas:"up stock" "board board" "low low" "tools tools";row-gap:var(--gap);width:var(--b);align-items:end}
+  #table {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--cardgap);grid-template-areas:"up up up" "board board board" "low low stock" "tools tools tools";row-gap:var(--gap);width:var(--b);align-items:end}
   .decks {display:contents}
-  #upper {grid-area:up}
-  #reserve {grid-area:stock}
-  #lower {grid-area:low}
-  .center-card,.center-card .card {width:100%}
+  .upper .pair-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .upper .pair-cards::before,.upper .pair-cards::after {display:none}
   .pair,.reserve {gap:calc(1.7*var(--unit))}
   .upper .player-label,.lower .player-label,.reserve-label {height:calc(6.6*var(--unit));gap:calc(1.8*var(--unit))}
   .reserve-label,.player-label .role {font-size:clamp(11px,calc(3.3*var(--unit)),17px)}
   .player-label h2 {font-size:calc(5.6*var(--unit))}
   .player-label .coin {width:calc(6.6*var(--unit))}
   .reserve-label {gap:.4em}
-  .center-card .rule {display:none}
-  .decks .card,.center-card .card {border-radius:calc(1.8*var(--unit));padding:0 5% 0 3.5%;grid-template-columns:1fr 48%;height:calc(19.2*var(--unit))}
-  .decks .card strong {font-size:calc(3.55*var(--unit));line-height:1}
+  .decks .card {border-radius:calc(1.8*var(--unit));height:calc(22.5*var(--unit))}
+  .decks .card strong {font-size:calc(3.7*var(--unit));line-height:1}
+  .decks .card-face {display:grid;grid-template-columns:minmax(0,1fr) 54%;justify-items:center;gap:3%;padding:0 5% 0 4%}
+  .decks .card-face .diagram {width:100%;max-width:calc(18*var(--unit))}
+  .decks .card-face .animal {width:93%}
   .decks .origin {box-shadow:inset 0 0 0 max(1.2px,calc(.4*var(--unit))) var(--chip)}
   .card::before {inset:calc(.76*var(--unit))}
-  .decks .art .animal {width:81%}
-  #lower .card {height:calc(24.6*var(--unit));grid-template-columns:1fr 44%;padding:0 6%}
-  #lower .card .animal {width:72%}
-  #lower .card strong {font-size:calc(4.3*var(--unit))}
-  #lower {padding-top:2px}
+  .upper .card-face {grid-template-columns:minmax(0,1fr) 44%;padding:0 6%}
+  .decks .upper .animal {width:65%}
+  .decks .upper .card strong {font-size:calc(4.25*var(--unit))}
+  #lower,#reserve {padding-top:2px}
   .turn-panel {padding:calc(2.35*var(--unit)) calc(3.2*var(--unit));min-height:calc(var(--unit)*16.2);border-radius:9px}
   .copy {display:block}
   .copy h2 {font-size:clamp(17px,calc(var(--unit)*5.35),30px)}
