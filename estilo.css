@@ -88,7 +88,9 @@ main {display:flex;align-items:center;justify-content:center;flex:1;padding:1.3s
 @keyframes glow {50%{filter:drop-shadow(0 0 6px #fff);transform:scale(1.12)}}
 @keyframes appear {from{opacity:0;transform:translateY(5px)}}
 @keyframes thinking {50%{opacity:.42}}
-.decks {grid-area:decks;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"up up up" "low low stock";column-gap:var(--cardgap);align-content:space-between;align-items:end;height:var(--b);padding:0 0 1px;min-width:0}
+#table {--top-hand:"up up up";--bottom-hand:"low low stock"}
+#table.stock-up {--top-hand:"stock up up";--bottom-hand:"low low low"}
+.decks {grid-area:decks;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:var(--top-hand) var(--bottom-hand);column-gap:var(--cardgap);align-content:space-between;align-items:end;height:var(--b);padding:0 0 1px;min-width:0}
 #upper {grid-area:up}
 #lower {grid-area:low}
 #reserve {grid-area:stock}
@@ -101,9 +103,9 @@ main {display:flex;align-items:center;justify-content:center;flex:1;padding:1.3s
 .role svg {width:1.2em;height:1.2em}
 .rule {height:1px;background:#a2845d9c;flex:1}
 .pair-cards,.offer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cardgap)}
-.upper .pair-cards {--w:calc((100% - 2*var(--cardgap))/3);grid-template-columns:var(--w) var(--w);justify-content:center;position:relative}
-.upper .pair-cards::before,.upper .pair-cards::after {content:"";position:absolute;top:50%;width:11%;height:1px;background:linear-gradient(to right,transparent,#97734d)}
-.upper .pair-cards::after {right:0;transform:rotate(180deg)}
+.full-row .pair-cards {--w:calc((100% - 2*var(--cardgap))/3);grid-template-columns:var(--w) var(--w);justify-content:center;position:relative}
+.full-row .pair-cards::before,.full-row .pair-cards::after {content:"";position:absolute;top:50%;width:11%;height:1px;background:linear-gradient(to right,transparent,#97734d)}
+.full-row .pair-cards::after {right:0;transform:rotate(180deg)}
 .card {display:grid;position:relative;isolation:isolate;grid-template-columns:1fr 46%;align-items:center;justify-items:center;gap:2%;padding:0 6% 0 4%;width:100%;height:var(--cardh);min-width:0;
   background:linear-gradient(120deg,#fffcf2e8,#fff9e9d8),var(--scene) 42% 25% / 450% auto;
   border:1px solid #a87d4fcc;border-radius:calc(1.65*var(--unit));
@@ -325,10 +327,10 @@ details p {margin-top:12px}
   nav .icon {width:clamp(31px,9vw,42px);padding:0}
   nav .primary {min-height:36px;padding:.67em .95em}
   main {padding:0 0 1.9svh}
-  #table {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--cardgap);grid-template-areas:"up up up" "board board board" "low low stock" "tools tools tools";row-gap:var(--gap);width:var(--b);align-items:end}
+  #table {grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--cardgap);grid-template-areas:var(--top-hand) "board board board" var(--bottom-hand) "tools tools tools";row-gap:var(--gap);width:var(--b);align-items:end}
   .decks {display:contents}
-  .upper .pair-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .upper .pair-cards::before,.upper .pair-cards::after {display:none}
+  .full-row .pair-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .full-row .pair-cards::before,.full-row .pair-cards::after {display:none}
   .pair,.reserve {gap:calc(1.7*var(--unit))}
   .upper .player-label,.lower .player-label,.reserve-label {height:calc(6.6*var(--unit));gap:calc(1.8*var(--unit))}
   .reserve-label,.player-label .role {font-size:clamp(11px,calc(3.3*var(--unit)),17px)}
@@ -342,10 +344,10 @@ details p {margin-top:12px}
   .decks .card-face .animal {width:93%}
   .decks .origin {box-shadow:inset 0 0 0 max(1.2px,calc(.4*var(--unit))) var(--chip)}
   .card::before {inset:calc(.76*var(--unit))}
-  .upper .card-face {grid-template-columns:minmax(0,1fr) 44%;padding:0 6%}
-  .decks .upper .animal {width:65%}
-  .decks .upper .card strong {font-size:calc(4.25*var(--unit))}
-  #lower,#reserve {padding-top:2px}
+  .full-row .card-face {grid-template-columns:minmax(0,1fr) 44%;padding:0 6%}
+  .decks .full-row .animal {width:65%}
+  .decks .full-row .card strong {font-size:calc(4.25*var(--unit))}
+  #lower,#table:not(.stock-up) #reserve {padding-top:2px}
   .turn-panel {padding:calc(2.35*var(--unit)) calc(3.2*var(--unit));min-height:calc(var(--unit)*16.2);border-radius:9px}
   .copy {display:block}
   .copy h2 {font-size:clamp(17px,calc(var(--unit)*5.35),30px)}

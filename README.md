@@ -8,6 +8,8 @@ Abre `index.html` junto a los demás archivos del proyecto en un navegador moder
 
 La primera partida empieza con los samuráis contra la IA media. El botón **+** permite escoger la dificultad, jugar en cualquiera de los dos bandos o enfrentar a dos personas en la misma pantalla. En este último modo se puede girar el tablero al cambiar de turno.
 
+Con **dos jugadores**, la reserva sigue a quien tiene el turno. Vista desde los samuráis, queda abajo a la derecha para ellos y arriba a la izquierda para los ninjas. Si el tablero gira, quien juega siempre tiene sus dos cartas abajo y la reserva a su derecha.
+
 En **Cartas de la partida** se pueden elegir cinco cartas concretas o dejar que el juego saque cinco al azar. El reparto inicial de demostración es Tigre y Mono para los samuráis, Dragón y Grulla para los ninjas, y Zorro en la reserva.
 
 ## Reglas y controles

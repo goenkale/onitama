@@ -186,7 +186,7 @@
   }
   function cardUI(id,side,orient,kind='table'){
     const neutral=side===0;
-    const sign=(side||state().turn)*orient;
+    const sign=(side||state().winner||state().turn)*orient;
     const table=kind==='table';
     const active=table&&side===state().turn&&!state().winner&&!waiting();
     const name=cardName(id);
@@ -202,19 +202,24 @@
     return `<${type} class="card ${team(side)} ${used?'picked':''}" data-card="${id}" data-side="${side}" aria-label="${label}" ${action}>${contents}</${type}>`;
   }
   function drawDecks(){
-    const view=viewpoint();
+    const view=viewpoint(), s=state();
+    // En mesa compartida, la derecha de quien mira desde arriba queda a la izquierda de la pantalla.
+    const reserveSide=config.mode==='local'?(s.winner||s.turn):view;
+    $('table').classList.toggle('stock-up',reserveSide!==view);
     for(const side of [-view,view]){
       const group=$(side===view?'lower':'upper');
       const robot=isRobot(side);
       const role=robot?`IA · ${levels[config.level]}`:config.mode==='local'?`J${side===1?'1':'2'}`:'Tú';
       group.className=`pair ${side===view?'lower':'upper'} ${team(side)}`;
+      group.classList.toggle('full-row',side!==reserveSide);
       group.setAttribute('aria-label',`${clan(side)}, ${role}`);
       group.innerHTML=`<div class="player-label">${coin(side*2)}<h2>${clan(side)}</h2><i class="rule"></i>
         <span class="role">${icon(robot?'cpu':'person')}${role}</span></div>
-        <div class="pair-cards">${M.hand(state(),side).map(id=>cardUI(id,side,view)).join('')}</div>`;
+        <div class="pair-cards">${M.hand(s,side).map(id=>cardUI(id,side,view)).join('')}</div>`;
     }
+    $('reserve').setAttribute('aria-label',config.mode==='local'?`Reserva junto a los ${clan(reserveSide).toLowerCase()}`:'Carta de reserva');
     $('reserve').innerHTML=`<div class="reserve-label">${icon('lock')}Reserva</div>
-      ${cardUI(state().reserve,0,view)}`;
+      ${cardUI(s.reserve,0,view)}`;
   }
   function roleName(p){return p?`${Math.abs(p)===2?'Maestro':'Discípulo'} ${single(Math.sign(p))}`:'Vacía'}
   function cell(i){return $('squares').querySelector('[data-idx="'+i+'"]')}
@@ -292,9 +297,9 @@
     if(!node||!rect||reduced())return;
     const dest=node.getBoundingClientRect();
     const x=rect.left-dest.left,y=rect.top-dest.top;
-    if(!x&&!y)return;
+    if(!x&&!y&&rect.width===dest.width&&rect.height===dest.height)return;
     const anim=node.animate([
-      {transform:`translate(${x}px,${y}px) scale(${rect.width/dest.width})`},
+      {transformOrigin:'top left',transform:`translate(${x}px,${y}px) scale(${rect.width/dest.width},${rect.height/dest.height})`},
       {transform:`translate(${x*.48}px,${y*.48}px) scale(1.05)`,offset:.52},
       {transform:'translate(0,0)'}
     ],{duration,easing:'cubic-bezier(.25,.65,.3,1)'});
@@ -305,15 +310,22 @@
     const previous=state(),before=viewpoint(), next=M.play(previous,m);
     stopTask();
     const moveRect=cell(m.from)?.querySelector('.coin')?.getBoundingClientRect();
-    const given=cardNode(m.card).getBoundingClientRect(),taken=cardNode(previous.reserve).getBoundingClientRect();
+    const cards=Array.from($('decks').querySelectorAll('[data-card]'),node=>({
+      id:+node.dataset.card,rect:node.getBoundingClientRect()
+    }));
     timeline.push(next);clearChoice();savedFocus=m.to>=0?m.to:M.temple(next.turn);
     save();render();
-    if(viewpoint()===before){
+    const rotated=viewpoint()!==before;
+    if(!rotated){
       travel(cell(m.to)?.querySelector('.coin'),moveRect,315,11);
-      travel(cardNode(m.card),given,430,10);
-      travel(cardNode(previous.reserve),taken,430,9);
     }else if(!reduced()){
       $('squares').animate([{opacity:.25,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:285});
+    }
+    // Deslizar también las cartas que se recolocan al cambiar de fila la reserva.
+    // Al girar la mesa, solo la carta entregada conserva su origen en pantalla.
+    for(const {id,rect} of cards){
+      if(id===m.card)travel(cardNode(id),rect,430,10);
+      else if(!rotated)travel(cardNode(id),rect,320,id===previous.reserve?9:3);
     }
     knock(previous.board[m.to]);
     if(next.winner){
@@ -515,7 +527,7 @@
       </div>
       <div class="opt" id="two-settings">
         <label><input id="rotate" type="checkbox" ${draft.rotate?'checked':''}> Girar el tablero al cambiar de turno</label>
-        <p>Jugad en el mismo dispositivo. El jugador 1 lleva a los samuráis y el 2 a los ninjas.</p>
+        <p>El jugador 1 lleva a los samuráis y el 2 a los ninjas. La reserva se coloca a la derecha de quien tiene el turno.</p>
       </div>
       ${configGroup('Primer turno','first',[[1,'Samuráis'],[-1,'Ninjas'],[0,'Al azar']],draft.first)}
       <details id="choose"><summary>Cartas de la partida <span id="amount"></span></summary>
